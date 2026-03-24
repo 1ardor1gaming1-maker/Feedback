@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEEDBACK | 9A</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg: #FDF5E6; --card: #FFFFFF; --text: #1A1A1A;
+            --accent: #EF233C; --secondary: #2B2D42; --shadow: #8D99AE;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0A0F1E; --card: #161B22; --text: #E6EDF3;
+            --accent: #00FF41; --secondary: #F44336; --shadow: #FFD700;
+        }
+
+        * { box-sizing: border-box; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 120px 20px 60px;
+        }
+
+        header {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            width: 95%; max-width: 900px; background: var(--secondary);
+            color: white; padding: 12px 25px; border-radius: 50px;
+            z-index: 1000; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        header.hidden { transform: translate(-50%, -150%); }
+
+        .btn-copy {
+            background: var(--accent); border: none; color: white;
+            padding: 8px 15px; border-radius: 20px; cursor: pointer;
+            font-weight: bold; font-size: 11px; text-transform: uppercase;
+        }
+
+        .hero { text-align: center; margin-bottom: 80px; perspective: 1000px; }
+        .hero h1 {
+            font-size: clamp(50px, 12vw, 130px); color: var(--accent);
+            text-transform: uppercase; margin: 0; line-height: 0.8;
+            letter-spacing: -5px; filter: drop-shadow(8px 8px 0px var(--secondary));
+        }
+
+        .container {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px;
+        }
+
+        .card {
+            background: var(--card); border: 4px solid var(--secondary);
+            padding: 25px; border-radius: 25px; box-shadow: 10px 10px 0px var(--shadow);
+            display: flex; flex-direction: column;
+        }
+
+        .card:hover { transform: translateY(-10px); box-shadow: 15px 15px 0px var(--accent); }
+
+        .full-width { grid-column: 1 / -1; text-align: center; }
+
+        h2 { color: var(--accent); text-transform: uppercase; margin-top: 0; font-size: 20px; letter-spacing: 1px; }
+
+        .item-list { list-style: none; padding: 0; font-size: 14px; text-align: left; flex-grow: 1; }
+        .item-list li {
+            padding: 10px; margin-bottom: 6px; background: rgba(0,0,0,0.05);
+            border-radius: 10px; font-weight: bold; border-left: 4px solid var(--accent);
+        }
+
+        [data-theme="dark"] .item-list li { background: rgba(255,255,255,0.05); }
+
+        .manifesto { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px; text-align: left; }
+        .manifesto-box h3 { color: var(--accent); text-transform: uppercase; margin-bottom: 15px; border-bottom: 2px solid; display: inline-block; }
+        .manifesto-box p { line-height: 1.6; font-size: 16px; opacity: 0.9; }
+
+        .btn-toggle {
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            background: var(--accent); border: none; border-radius: 50%;
+            color: white; font-size: 24px; cursor: pointer; z-index: 1001;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        #qrcode { background: white; padding: 10px; border-radius: 15px; display: inline-block; }
+
+        /* Toast уведомление */
+        #toast {
+            visibility: hidden; min-width: 200px; background-color: var(--secondary);
+            color: #fff; text-align: center; border-radius: 50px; padding: 16px;
+            position: fixed; z-index: 2000; left: 50%; bottom: 100px;
+            transform: translateX(-50%); font-weight: bold; border: 2px solid var(--accent);
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 100px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 100px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+        @media (max-width: 950px) {
+            .container { grid-template-columns: 1fr; }
+            .manifesto { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div id="toast">Ссылка скопирована!</div>
+
+    <header id="navIsland">
+        <div style="font-weight: 900; color: var(--accent); font-size: 20px;">FEEDBACK</div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="btn-copy" onclick="copyLink()">🔗 Копировать ссылку</button>
+            <button onclick="toggleTheme()" style="background: transparent; border: 2px solid var(--accent); color: var(--accent); padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 10px; font-weight: bold;">ЦВЕТ</button>
+            <span style="font-weight: 900; margin-left: 10px;">9"А"</span>
+        </div>
+    </header>
+
+    <button class="btn-toggle" onclick="toggleHeader()">☰</button>
+
+    <section class="hero">
+        <h1 id="mainTitle">FEEDBACK</h1>
+        <p style="font-weight: 900; margin-top: 15px; opacity: 0.6; letter-spacing: 5px;">AUDIO INFRASTRUCTURE // 2026</p>
+    </section>
+
+    <div class="container">
+        <div class="card">
+            <h2>01_КОМПЛЕКТАЦИЯ</h2>
+            <ul class="item-list">
+                <li>Полный сет ударных</li>
+                <li>Басовый и гитарные стеки</li>
+                <li>Микшерная станция (8 каналов)</li>
+                <li>Сценический мониторинг</li>
+                <li>Микрофонный парк (Vocal/Instr)</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>02_РЕАЛИЗАЦИЯ</h2>
+            <ul class="item-list">
+                <li>Проектирование аудио-тракта</li>
+                <li>Монтаж и кабель-менеджмент</li>
+                <li>Акустическая калибровка зала</li>
+                <li>Запуск репетиционной точки</li>
+                <li>Техподдержка всех событий</li>
+            </ul>
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <h2>03_SHARE</h2>
+            <div id="qrcode"></div>
+            <p style="font-size: 13px; margin-top: 15px; font-weight: bold; color: var(--accent);">ПОДЕЛИСЬ ССЫЛКОЙ С ДРУГОМ!</p>
+            <p style="font-size: 11px; opacity: 0.7;">Отсканируй или нажми кнопку вверху</p>
+        </div>
+
+        <div class="card full-width">
+            <h2 style="font-size: 32px; margin-bottom: 10px;">ПОЧЕМУ ЭТО ВАЖНО?</h2>
+            <div class="manifesto">
+                <div class="manifesto-box">
+                    <h3>Технический дефицит</h3>
+                    <p>На данный момент школа сталкивается с серьезной проблемой: отсутствие современного оборудования блокирует творческий потенциал учеников. Старая аппаратура изношена, а аренда стороннего железа — это дорого и нестабильно. Мы создаем базу, которая решит этот вопрос навсегда.</p>
+                </div>
+                <div class="manifesto-box">
+                    <h3>Культурный суверенитет</h3>
+                    <p>Проект <b>FEEDBACK</b> дает школе независимость. Это создание собственного технического парка, который позволит 9"А" и другим классам проводить концерты, фестивали и репетиции в любое время. Мы строим фундамент для будущих школьных групп и медиа-событий.</p>
+                </div>
+            </div>
+            <div style="margin-top: 40px; border-top: 2px solid var(--secondary); padding-top: 20px; display: flex; justify-content: space-between; font-weight: 900; font-size: 14px; opacity: 0.8;">
+                <span>КРАВЧЕНКО ВАЛЕРИЙ // ВАНУЙТО АРТЁМ</span>
+                <span>PROJECT_FEEDBACK // 9"А" CLASS</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const current = body.getAttribute('data-theme');
+            body.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+        }
+
+        function toggleHeader() {
+            document.getElementById('navIsland').classList.toggle('hidden');
+        }
+
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href);
+            var x = document.getElementById("toast");
+            x.className = "show";
+            setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+        }
+
+        window.onload = function() {
+            new QRCode(document.getElementById("qrcode"), {
+                text: window.location.href,
+                width: 140,
+                height: 140,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        };
+
+        document.addEventListener('mousemove', (e) => {
+            const title = document.getElementById('mainTitle');
+            const x = (window.innerWidth / 2 - e.pageX) / 25;
+            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            title.style.transform = `rotateX(${y}deg) rotateY(${x}deg)`;
+        });
+    </script>
+</body>
+</html>
